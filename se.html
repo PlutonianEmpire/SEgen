@@ -1,0 +1,1268 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><title>SE Code Generator 1.0.0</title>
+
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+
+
+			<script language="javascript" src="se_files/js.js"></script>
+
+<script language="JavaScript">
+<!--
+
+//alert(document.cookie);
+
+var SOLAR_ABSMAG = 4.83;
+var LN_MAG = 1.085736;
+var LY_PER_PARSEC = 3.26167;
+var KM_PER_LY = 9460730472580.8;
+var KM_PER_AU = 149597870.7;
+var AU_PER_LY = parseFloat(KM_PER_LY / KM_PER_AU);
+var EARTH_RADIUS = 6378.14;
+var tab = '\t';
+var newline = '\n';
+
+var luminosity = new Array('Ia','Ib','II','III','IV','V','VI','VII');
+// density multiplier earth = 10
+var density = new Array('5.513','3.7857','2.5','1.663','2.7','0.55','6.72','2.1616','0.66578','3.528','7','5.427','3.344','3.9','3.9335',
+			'5.4','5.55','5.54','5.53','5.52','5.5','5.49','5.51','5.243','1.8798','3.013','1.853','2.43','1.638','1.326','4.5','0.35',
+			'5','7.85','1.5','100');
+
+var roman = new Array('','i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv','xv','xvi','xvii',
+			'xviii','xix','xx','xxi','xxii','xxiii','xxiv','xxv','xxvi','xxvii','xxviii','xxix','xxx','xxxi','xxxii',
+			'xxxiii','xxxiv','xxxv','xxxvi','xxxvii','xxxviii','xxxix','xl','xli','xlii','xliii','xliv','xlv','xlvi',
+			'xlvii','xlviii','xlix','l');
+
+var o_mass = new Array('80,75,70,66,60,56,50,47,45,42','80,75,70,66,60,56,50,45,40,37',
+			'80,75,70,66,60,56,50,45,40,35','47,45,43,41,39,37.5,35,32.5,30,28',
+			'80,70,60,55,50,45,40,35,30,25','90,80,70,59,48,43,35,28,23.6,20.2',
+			'90,80,70,59,48,43,35,28,23.6,20.2','90,80,70,59,48,43,35,28,23.6,20.2');
+var b_mass = new Array('40,37,35,32,30,27,25,23,21,19','35,32,30,27,25,23,21,19,18,17',
+			'30,27,25,23,21,19,18,17,16,15','25,23,21,19,17,15,14,13.5,13,12.5',
+			'20,18,16,14,12,10,9.4,8.6,7.8,7','17.7,11.8,7.3,5.4,5.1,4.7,4.3,3.92,3.38,2.75',
+			'17.7,11.8,7.3,5.4,5.1,4.7,4.3,3.92,3.38,2.75','17.7,11.8,7.3,5.4,5.1,4.7,4.3,3.92,3.38,2.75');
+var a_mass = new Array('18,17,16,16,15,15,14,14,14,13','16,15,14.5,14,13.5,13,12.8,12.6,12.4,12.2',
+			'14,13,12.5,12,11.5,11,10.8,10.6,10.4,10.2','12,11.5,11,10.5,10,9.6,9.2,8.9,8.6,8.3',
+			'6,5.1,4.6,4.3,4,3.7,3.4,3.1,2.9,2.7','2.18,2.05,1.98,1.93,1.88,1.86,1.83,1.81,1.77,1.75',
+			'2.18,2.05,1.98,1.93,1.88,1.86,1.83,1.81,1.77,1.75','2.18,2.05,1.98,1.93,1.88,1.86,1.83,1.81,1.77,1.75');
+var f_mass = new Array('13,13,12,12,12,12,12,12,12,12','12,11.6,11.2,10.8,10.4,10,10,10,10,10',
+			'10,9.5,9.0,8.5,8.0,8.1,8.3,8.5,8.7,8.9','8,7,6,5.2,4.7,4.3,3.9,3.5,3.1,2.8',
+			'2.5,2.4,2.3,2.2,2.1,2,1.95,1.9,1.85,1.8','1.61,1.5,1.46,1.44,1.38,1.33,1.25,1.21,1.18,1.13',
+			'1.61,1.5,1.46,1.44,1.38,1.33,1.25,1.21,1.18,1.13','1.61,1.5,1.46,1.44,1.38,1.33,1.25,1.21,1.18,1.13');
+var g_mass = new Array('12,12,13,13,13,13,14,14,14,14','10,10.4,10.8,11.2,11.6,12,12.2,12.4,12.6,12.8',
+			'9.1,9.3,9.5,9.7,9.9,10.1,10.3,10.5,10.7,10.9','2.5,2.4,2.5,2.5,2.6,2.7,2.8,2.8,2.9',
+			'2.4,2.4,2.5,2.6,2.7,2.8,2.8,2.9,2.9,3','1.06,1.03,1.00,0.99,0.985,0.98,0.97,0.95,0.94,0.9',
+			'1.06,1.03,1.00,0.99,0.985,0.98,0.97,0.95,0.94,0.9','1.06,1.03,1.00,0.99,0.985,0.98,0.97,0.95,0.94,0.9');
+var k_mass = new Array('14,15,15,16,17,18,18,19,19,20','13,13.5,14,14.5,15,16,16,16,16,16',
+			'11,11.5,12,13,14,14,14,14,14,14','3.0,3.3,3.6,3.9,4.2,4.5,4.8,5.1,5.4,5.8',
+			'3,3,3,3,3,3,3,3,3,3','0.88,0.86,0.82,0.78,0.73,0.70,0.69,0.64,0.62,0.59',
+			'0.88,0.86,0.82,0.78,0.73,0.70,0.69,0.64,0.62,0.59','0.88,0.86,0.82,0.78,0.73,0.70,0.69,0.64,0.62,0.59');
+var m_mass = new Array('20,21,22,23,24,25,26,27,28,30','16,17,18,19,20,21,22,23,24,25',
+			'14,14,14.5,15,15.5,16,16.5,17,17.5,18','6.2,6.4,6.6,6.8,7.2,7.4,7.8,8.3,8.8,9.3',
+			'3,3,3,3,3,3,3,3,3,3','0.57,0.50,0.44,0.37,0.23,0.162,0.102,0.09,0.085,0.079',
+			'0.57,0.50,0.44,0.37,0.23,0.162,0.102,0.09,0.085,0.079','0.57,0.50,0.44,0.37,0.23,0.162,0.102,0.09,0.085,0.079');
+			
+function fDec(argvalue, decimaln) {
+  var numOfDecimal = (decimaln == null) ? 2 : decimaln;
+  var number = 1;
+  var addzero = true;
+
+  number = Math.pow(10, numOfDecimal);
+
+  argvalue = Math.round(parseFloat(argvalue) * number) / number;
+  // If you're using IE3.x, you will get error with the following line.
+  // argvalue = argvalue.toString();
+  // It works fine in IE4.
+  argvalue = "" + argvalue;
+
+  if (argvalue.indexOf(".") == 0)
+    argvalue = "0" + argvalue;
+
+  if (addzero == true) {
+    if (argvalue.indexOf(".") == -1)
+      argvalue = argvalue + ".";
+
+    while ((argvalue.indexOf(".") + 1) > (argvalue.length - numOfDecimal))
+      argvalue = argvalue + "0";
+  }
+
+  return argvalue;
+}
+
+function parseBool(str) {
+	str = str.toLowerCase();
+	if(str == 'true') return true;
+	else return false;
+}
+
+function getCookieVal(name) {
+	var the_cookie = unescape(document.cookie);
+	var a = the_cookie.indexOf(name);
+	var s = name.length+a+1;
+	var c="",v="";
+	while (c != "|" && c!= ";" && s < the_cookie.length) {
+		v += c;
+		c = the_cookie.substring(s,s+1);
+		s++;
+	}
+	return v;
+}
+
+function setVariables() {
+	var expdate = new Date("December 31, 2004");
+	expdate = expdate.toGMTString();
+	document.cookie = "type="+escape(document.form.type.selectedIndex)+"|subclass="+escape(document.form.subclass.selectedIndex)+"; expires="+expdate;
+	document.cookie = "appmag="+escape(document.form.appmag.value)+"|sdist="+escape(document.form.sdist.value)+"; expires="+expdate;
+	document.cookie = "pname="+escape(document.form.pname.value)+"|prot="+escape(document.form.prot.value)+"; expires="+expdate;
+	document.cookie = "pnum="+escape(document.form.pnum.value)+"|pinc="+escape(document.form.pinc.value)+"|pecc="+escape(document.form.pecc.value)+"; expires="+expdate;
+	document.cookie = "sysname="+escape(document.form.sysname.value)+"; expires="+expdate;
+	document.cookie = "porbit="+escape(document.form.porbit.value)+"|pradius="+escape(document.form.pradius.value)+"; expires="+expdate;
+	document.cookie = "pdensity="+escape(document.form.pdensity.selectedIndex)+"|ptilt="+escape(document.form.ptilt.value)+"|pblend="+escape(document.form.pblend.checked)+"; expires="+expdate;
+	document.cookie = "pnight="+escape(document.form.pnight.checked)+"|pspec="+escape(document.form.pspec.checked)+"|patmosphere="+escape(document.form.patmosphere.checked)+"|prings="+escape(document.form.prings.checked)+"; expires="+expdate;
+
+	document.cookie = "mname="+escape(document.form.mname.value)+"; expires="+expdate;
+	document.cookie = "mrot="+escape(document.form.mrot.value)+"|mnum="+escape(document.form.mnum.value)+"|minc="+escape(document.form.minc.value)+"; expires="+expdate;
+	document.cookie = "morbit="+escape(document.form.morbit.value)+"|mradius="+escape(document.form.mradius.value)+"; expires="+expdate;
+	document.cookie = "mecc="+escape(document.form.mecc.value)+"|mdensity="+escape(document.form.mdensity.selectedIndex)+"|mblend="+escape(document.form.mblend.checked)+"; expires="+expdate;
+	document.cookie = "mnight="+escape(document.form.mnight.checked)+"|mspec="+escape(document.form.mspec.checked)+"; expires="+expdate;
+	document.cookie = "matmosphere="+escape(document.form.matmosphere.checked)+"|mrings="+escape(document.form.mrings.checked)+"; expires="+expdate;
+
+	document.cookie = "mname2="+escape(document.form.mname2.value)+"; expires="+expdate;
+	document.cookie = "mrot2="+escape(document.form.mrot2.value)+"|mnum2="+escape(document.form.mnum2.value)+"|minc2="+escape(document.form.minc2.value)+"; expires="+expdate;
+	document.cookie = "morbit2="+escape(document.form.morbit2.value)+"|mradius2="+escape(document.form.mradius2.value)+"; expires="+expdate;
+	document.cookie = "mecc2="+escape(document.form.mecc2.value)+"|mdensity2="+escape(document.form.mdensity2.selectedIndex)+"|mblend2="+escape(document.form.mblend2.checked)+"; expires="+expdate;
+	document.cookie = "mnight2="+escape(document.form.mnight2.checked)+"|mspec2="+escape(document.form.mspec2.checked)+"; expires="+expdate;
+	document.cookie = "matmosphere2="+escape(document.form.matmosphere2.checked)+"|mrings2="+escape(document.form.mrings2.checked)+"; expires="+expdate;
+}
+
+function getVariables() {
+	var val = getCookieVal("pname");
+	document.form.type.selectedIndex = getCookieVal("type");
+	document.form.subclass.selectedIndex = getCookieVal("subclass");
+	document.form.appmag.value = getCookieVal("appmag");
+	document.form.sdist.value = getCookieVal("sdist");
+	document.form.pname.value = getCookieVal("pname");
+	document.form.prot.value = getCookieVal("prot");
+	document.form.pnum.value = getCookieVal("pnum");
+	document.form.pinc.value = getCookieVal("pinc");
+	document.form.pecc.value = getCookieVal("pecc");
+	document.form.sysname.value = getCookieVal("sysname");
+	document.form.porbit.value = getCookieVal("porbit");
+	document.form.pradius.value = getCookieVal("pradius");
+	document.form.pdensity.selectedIndex = getCookieVal("pdensity");
+	document.form.ptilt.value = getCookieVal("ptilt");
+	document.form.pblend.checked = parseBool(getCookieVal("pblend"));
+	document.form.pnight.checked = parseBool(getCookieVal("pnight"));
+	document.form.pspec.checked = parseBool(getCookieVal("pspec"));
+	document.form.patmosphere.checked = parseBool(getCookieVal("patmosphere"));
+	document.form.prings.checked = parseBool(getCookieVal("prings"));
+
+	document.form.mname.value = getCookieVal("mname");
+	document.form.mrot.value = getCookieVal("mrot");
+	document.form.mnum.value = getCookieVal("mnum");
+	document.form.minc.value = getCookieVal("minc");
+	document.form.morbit.value = getCookieVal("morbit");
+	document.form.mradius.value = getCookieVal("mradius");
+	document.form.mecc.value = getCookieVal("mecc");
+	document.form.mdensity.selectedIndex = getCookieVal("mdensity");
+	document.form.mblend.checked = parseBool(getCookieVal("mblend"));
+	document.form.mnight.checked = parseBool(getCookieVal("mnight"));
+	document.form.mspec.checked = parseBool(getCookieVal("mspec"));
+	document.form.matmosphere.checked = parseBool(getCookieVal("matmosphere"));
+	document.form.mrings.checked = parseBool(getCookieVal("mrings"));
+
+	document.form.mname2.value = getCookieVal("mname2");
+	document.form.mrot2.value = getCookieVal("mrot2");
+	document.form.mnum2.value = getCookieVal("mnum2");
+	document.form.minc2.value = getCookieVal("minc2");
+	document.form.morbit2.value = getCookieVal("morbit2");
+	document.form.mradius2.value = getCookieVal("mradius2");
+	document.form.mecc2.value = getCookieVal("mecc2");
+	document.form.mdensity2.selectedIndex = getCookieVal("mdensity2");
+	document.form.mblend2.checked = parseBool(getCookieVal("mblend2"));
+	document.form.mnight2.checked = parseBool(getCookieVal("mnight2"));
+	document.form.mspec2.checked = parseBool(getCookieVal("mspec2"));
+	document.form.matmosphere2.checked = parseBool(getCookieVal("matmosphere2"));
+	document.form.mrings2.checked = parseBool(getCookieVal("mrings2"));
+}
+
+function rnd(low, high) {
+	return parseFloat(Math.random() * (high - low) + low);
+}
+			
+function writeDiv(oDiv,oString) {
+	eval("document.getElementById('"+oDiv+"').innerHTML='"+oString+"';");
+}
+
+function log10(x) {
+	return Math.log(x)/parseFloat(2.302585092994046);
+}
+
+function appToAbsMag(appMag,lyrs) {
+    return (appMag + 5) - (5 * log10(parseFloat(lyrs) / parseFloat(LY_PER_PARSEC)));
+}
+
+function absMagToLum(mag) {
+    return Math.exp((parseFloat(SOLAR_ABSMAG) - parseFloat(mag)) / parseFloat(LN_MAG));
+}
+
+function appMagToLum(mag, lyrs) {
+    return absMagToLum(appToAbsMag(parseFloat(mag), parseFloat(lyrs)));
+}
+
+function getSpecColor(sc) {
+	var m;
+	switch(sc) {
+		case 'o':
+			m = ' 0.70 0.80 1.00 ';
+			break;
+		case 'b':
+			m = ' 0.80 0.90 1.00 ';
+			break;
+		case 'a':
+			m = ' 1.00 1.00 1.00 ';
+			break;
+		case 'f':
+			m = ' 1.00 1.00 0.88 ';
+			break;
+		case 'g':
+			m = ' 1.00 1.00 0.75 ';
+			break;
+		case 'k':
+			m = ' 1.00 0.90 0.70 ';
+			break;
+		case 'm':
+			m = ' 1.00 0.70 0.70 ';
+			break;
+		case 'r':
+		case 's':
+		case 'n':
+			m = ' 1.00 0.40 0.40 ';
+	} 
+	return m;
+}
+
+function checkOrbit(lum,po) {
+	return parseFloat(Math.pow(lum,0.5) * 0.025); 
+}
+
+function getMass(sc,ssc,sl) {
+	var s = new Array();
+	var m;
+	switch(sc) {
+		case 'o':
+			s = o_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+			break;
+		case 'b':
+			s = b_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+			break;
+		case 'a':
+			s = a_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+			break;
+		case 'f':
+			s = f_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+			break;
+		case 'g':
+			s = g_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+			break;
+		case 'k':
+			s = k_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+			break;
+		case 'm':
+		case 'r':
+		case 's':
+		case 'n':
+			s = m_mass[parseInt(sl)].split(',');
+			m = parseFloat(s[parseInt(ssc)]);
+	} 
+	return m;
+}
+
+function getDensity(o,l,type) {
+	return parseFloat(density[parseInt(type)]) * (0.1264438 / Math.pow((0.4 + Math.pow((parseFloat(o)/parseFloat(l)),0.5)),0.67));
+}
+
+function calcSSC() {
+	var sys = document.form.sysname.value;
+	var sc = document.form.type.value;
+	var ssc = document.form.subclass.value;
+	var sl = document.form.lumclass.value;
+	var appmag = document.form.appmag.value;
+	var dist = document.form.sdist.value;
+	var pn = document.form.pname.value;
+	var po = document.form.porbit.value;
+	var pr = document.form.pradius.value;
+	var pro = document.form.prot.value;
+	var pi = document.form.pinc.value;
+	var pe = document.form.pecc.value;
+	var pd = document.form.pdensity.selectedIndex;
+	var pno = document.form.pnum.value;
+	var pat = document.form.ptilt.value;
+	var cpb = document.form.pblend.checked;
+	var cpn = document.form.pnight.checked;
+	var cps = document.form.pspec.checked;
+	var cpa = document.form.patmosphere.checked;
+	var cpr = document.form.prings.checked;
+	var mn = document.form.mname.value;
+	var mo = document.form.morbit.value;
+	var mr = document.form.mradius.value;
+	var mro = document.form.mrot.value;
+	var mi = document.form.minc.value;
+	var me = document.form.mecc.value;
+	var md = document.form.mdensity.selectedIndex;
+	var mno = document.form.mnum.value;
+	var cmb = document.form.mblend.checked;
+	var cmn = document.form.mnight.checked;
+	var cms = document.form.mspec.checked;
+	var cma = document.form.matmosphere.checked;
+	var cmr = document.form.mrings.checked;
+	var mn2 = document.form.mname2.value;
+	var mo2 = document.form.morbit2.value;
+	var mr2 = document.form.mradius2.value;
+	var mro2 = document.form.mrot2.value;
+	var mi2 = document.form.minc2.value;
+	var me2 = document.form.mecc2.value;
+	var md2 = document.form.mdensity2.selectedIndex;
+	var mno2 = document.form.mnum2.value;
+	var cmb2 = document.form.mblend2.checked;
+	var cmn2 = document.form.mnight2.checked;
+	var cms2 = document.form.mspec2.checked;
+	var cma2 = document.form.matmosphere2.checked;
+	var cmr2 = document.form.mrings2.checked;
+	
+	var lum = appMagToLum(appmag, dist);
+	var pdens = getDensity(po,lum,pd);
+	var mdens = getDensity(mo,lum,md);
+	var mdens2 = getDensity(mo2,lum,md2);
+	var pmass = Math.pow((parseFloat(pr) / EARTH_RADIUS),3) * parseFloat(pdens);
+	var mmass = Math.pow((parseFloat(mr) / EARTH_RADIUS),3) * parseFloat(mdens);
+	var ckorbit = checkOrbit(mass);
+	if(parseFloat(po) <= ckorbit && parseInt(pd) < 34 && parseInt(pd) != 31) alert('No planetary orbits less than '+ckorbit+' allowed!');
+	var ckorbit2 = parseFloat(pr) * 2.5;
+	if(parseFloat(mo) <= ckorbit2) alert('No lunar orbits less than '+ckorbit2+' allowed!');
+	var ckorbit3 = parseFloat(mr) * 2.5;
+	if(parseFloat(mo2) <= ckorbit3) alert('No secondary lunar orbits less than '+ckorbit3+' allowed!');
+	var mass = getMass(sc,ssc,sl);
+	var dia = parseFloat(pr * 2);
+	var VisDist =(3.26167*Math.exp(Math.log(10)*((11-(4.83-(Math.log(parseFloat(lum))/Math.log(2.51188643))))/5)));
+	var appMag =(4.83-(Math.log(parseFloat(lum))/Math.log(2.51188643)));
+	var InnerHab1 =(149597870.7*0.82*Math.sqrt(parseFloat(lum)));
+	var InnerHab2 =(0.750523203224436246252*Math.sqrt(parseFloat(lum)));
+	var InnerHab3 =(4.9901189E2*0.82*Math.sqrt(parseFloat(lum)));
+	var IdealHab1 =(149597870.7*Math.sqrt(parseFloat(lum)));
+	var IdealHab2 =(Math.sqrt(parseFloat(lum)));
+	var IdealHab3 =(4.9901189E2*Math.sqrt(parseFloat(lum)));
+	var OuterHab1 =(149597870.7*1.2*Math.sqrt(parseFloat(lum)));
+	var OuterHab2 =(1.35982073305105299768*Math.sqrt(parseFloat(lum)));
+	var OuterHab3 =(4.9901189E2*1.2*Math.sqrt(parseFloat(lum)));
+	if(parseFloat(po) < InnerHab2 && pd == '2' || parseFloat(po) > OuterHab2 && pd == '2') alert('Terrestrial will not survive outside habitable zone! Please choose another type!');
+	var InnerSW1 =(Math.sqrt(parseFloat(mass)*4.058825e8*331325));
+	var InnerSW2 =(Math.sqrt(parseFloat(mass)*4.058825e8*331325)/149597870.7);
+	var InnerSW3 =(4.9901189E2*Math.sqrt(parseFloat(mass)*4.058825e8*331325)/149597870.7);
+	var OuterSW1 =(Math.sqrt(parseFloat(mass)*4.058825e11*331325));
+	var OuterSW2 =(Math.sqrt(parseFloat(mass)*4.058825e11*331325)/149597870.7);
+	var OuterSW3 =(4.9901189E2*Math.sqrt(parseFloat(mass)*4.058825e11*331325)/149597870.7);
+	var Peri1 =(149597870.7*parseFloat(po)*(1-parseFloat(pe)));
+	var Peri2 =(parseFloat(po)*(1-parseFloat(pe)));
+	var Peri3 =(4.9901189E2*parseFloat(po)*(1-parseFloat(pe)));
+	var Ap1 =(149597870.7*parseFloat(po)*(1+parseFloat(pe)));
+	var Ap2 =(parseFloat(po)*(1+parseFloat(pe)));
+	var Ap3 =(4.9901189E2*parseFloat(po)*(1+parseFloat(pe)));
+	var An1 =(rnd(0,360));
+	var An2 =(rnd(0,360));
+	var An3 =(rnd(0,360));
+	var AtLowerR =(rnd(0,1));
+	var AtLowerG =(rnd(0,1));
+	var AtLowerB =(rnd(0,1));
+	var AtUpperR =(rnd(0,1));
+	var AtUpperG =(rnd(0,1));
+	var AtUpperB =(rnd(0,1));
+	var SkyR =(rnd(0,1));
+	var SkyG =(rnd(0,1));
+	var SkyB =(rnd(0,1));
+	var SunsetR =(rnd(0,1));
+	var SunsetG =(rnd(0,1));
+	var SunsetB =(rnd(0,1));
+	var mAtLowerR =(rnd(0,1));
+	var mAtLowerG =(rnd(0,1));
+	var mAtLowerB =(rnd(0,1));
+	var mAtUpperR =(rnd(0,1));
+	var mAtUpperG =(rnd(0,1));
+	var mAtUpperB =(rnd(0,1));
+	var mSkyR =(rnd(0,1));
+	var mSkyG =(rnd(0,1));
+	var mSkyB =(rnd(0,1));
+	var mSunsetR =(rnd(0,1));
+	var mSunsetG =(rnd(0,1));
+	var mSunsetB =(rnd(0,1));
+	var m2AtLowerR =(rnd(0,1));
+	var m2AtLowerG =(rnd(0,1));
+	var m2AtLowerB =(rnd(0,1));
+	var m2AtUpperR =(rnd(0,1));
+	var m2AtUpperG =(rnd(0,1));
+	var m2AtUpperB =(rnd(0,1));
+	var m2SkyR =(rnd(0,1));
+	var m2SkyG =(rnd(0,1));
+	var m2SkyB =(rnd(0,1));
+	var m2SunsetR =(rnd(0,1));
+	var m2SunsetG =(rnd(0,1));
+	var m2SunsetB =(rnd(0,1));
+	var albedo =(rnd(0,1));
+	var pColorR =(rnd(0,1));
+	var pColorG =(rnd(0,1));
+	var pColorB =(rnd(0,1));
+	var mColorR =(rnd(0,1));
+	var mColorG =(rnd(0,1));
+	var mColorB =(rnd(0,1));
+	var m2ColorR =(rnd(0,1));
+	var m2ColorG =(rnd(0,1));
+	var m2ColorB =(rnd(0,1));
+	var roll;
+
+	var Period = parseFloat((365.24218985*Math.sqrt(parseFloat(po)*parseFloat(po)*parseFloat(po)/parseFloat(mass)))/365.24218985);
+	var PeriodA = parseFloat((6.28318531*Math.sqrt(parseFloat(mo)*parseFloat(mo)*parseFloat(mo)/parseFloat(pmass)/3.9871872E5))/3600/24);
+	var PeriodB = parseFloat((6.28318531*Math.sqrt(parseFloat(mo2)*parseFloat(mo2)*parseFloat(mo2)/parseFloat(mmass)/3.9871872E5))/3600/24);
+	
+	var InnerW =(1400*parseFloat(lum)/((parseFloat(po)*(1-parseFloat(pe)))*(parseFloat(po)*(1-parseFloat(pe)))));
+	var InnerW2 =(parseFloat(lum)/((parseFloat(po)*(1-parseFloat(pe)))*(parseFloat(po)*(1-parseFloat(pe)))));
+	var OuterW =(1400*parseFloat(lum)/((parseFloat(po)*(1+parseFloat(pe)))*(parseFloat(po)*(1+parseFloat(pe)))));
+	var OuterW2 =(parseFloat(lum)/((parseFloat(po)*(1+parseFloat(pe)))*(parseFloat(po)*(1+parseFloat(pe)))));
+	
+	var Gravity1 =(parseFloat(mass)*3.9871872E14/(parseFloat(dia)*500)/(parseFloat(dia)*500));
+	var Gravity2 =(parseFloat(mass)/(parseFloat(dia)/(EARTH_RADIUS * 2))/(parseFloat(dia)/(EARTH_RADIUS * 2)));
+	var Density1 =(parseFloat(mass)*1.426665e24/(parseFloat(dia)*500)/(parseFloat(dia)*500)/(parseFloat(dia)*500));
+	var Density2 =(parseFloat(mass)/(parseFloat(dia)/(EARTH_RADIUS * 2))/(parseFloat(dia)/(EARTH_RADIUS * 2))/(parseFloat(dia)/(EARTH_RADIUS * 2)));
+	var Area1 =(3.14159265*parseFloat(dia)*parseFloat(dia));
+	var Area2 =(parseFloat(dia)*parseFloat(dia)/162358564);
+	var Geo1 =(Math.exp(Math.log(parseFloat(pro)*parseFloat(pro)*parseFloat(mass)*1.0099663163E4)/3));
+	var Geo2 =(Math.exp(Math.log(parseFloat(pro)*parseFloat(pro)*parseFloat(mass)*1.0099663163E4)/3)-(parseFloat(dia)/2));
+	var InnerSW5 =(Math.sqrt(parseFloat(mass)*4.058825e8)-(parseFloat(dia)/2));
+	var InnerSW4 =(Math.sqrt(parseFloat(mass)*4.058825e8));
+	var OuterSW5 =(Math.sqrt(parseFloat(mass)*4.058825e11)-(parseFloat(dia)/2));
+	var OuterSW4 =(Math.sqrt(parseFloat(mass)*4.058825e11));
+	var VelocityA =(Math.sqrt(parseFloat(mass)*3.9871872E11/parseFloat(mr)));
+	
+	var AltA =(parseFloat(mr)-(parseFloat(dia)/2));
+	var AngleA =(57.29577951*Math.acos((parseFloat(dia)/2)/parseFloat(mr)));
+	var VelocityB =(Math.sqrt(parseFloat(mass)*3.9871872E11/parseFloat(mr2)));
+	
+	var AltB =(parseFloat(mr2)-(parseFloat(dia)/2));
+	var AngleB =(57.29577951*Math.acos((parseFloat(dia)/2)/parseFloat(mr2)));
+	var Velocity1 =(Math.sqrt(parseFloat(mass)*3.9871872E14*((0.002/parseFloat(mr))-(0.001/((parseFloat(mr)+parseFloat(mr2))/2)))));
+	var Velocity2 =(Math.sqrt(parseFloat(mass)*3.9871872E14*((0.002/parseFloat(mr))-(0.001/((parseFloat(mr)+parseFloat(mr2))/2)))))-(Math.sqrt(parseFloat(mass)*3.9871872E11/parseFloat(mr)));
+	var Velocity3 =(Math.sqrt(parseFloat(mass)*3.9871872E14*((0.002/parseFloat(mr2))-(0.001/((parseFloat(mr)+parseFloat(mr2))/2)))));
+	var Velocity4 =(Math.sqrt(parseFloat(mass)*3.9871872E11/parseFloat(mr2)))-(Math.sqrt(parseFloat(mass)*3.9871872E14*((0.002/parseFloat(mr2))-(0.001/((parseFloat(mr)+parseFloat(mr2))/2)))));
+	var Velocity5 =(((Math.sqrt(parseFloat(mass)*3.9871872E14*((0.002/parseFloat(mr))-(0.001/((parseFloat(mr)+parseFloat(mr2))/2)))))-(Math.sqrt(parseFloat(mass)*3.9871872E11/parseFloat(mr))))+((Math.sqrt(parseFloat(mass)*3.9871872E11/parseFloat(mr2)))-(Math.sqrt(parseFloat(mass)*3.9871872E14*((0.002/parseFloat(mr2))-(0.001/((parseFloat(mr)+parseFloat(mr2))/2)))))));
+	var PeriodT =(5.56251975e-8*Math.sqrt(Math.exp(Math.log((parseFloat(mr)*1000)+(parseFloat(mr2)*1000))*3)/parseFloat(mass)));
+	var sscText = "";
+	sscText += '// SE Generator V1.0.0 © 2026 PlutonianEmpire'+newline;
+	sscText += '// Statistics for '+sys+' System, Spectral Type: '+sc.toUpperCase()+ssc+luminosity[sl]+newline;
+	sscText += '// Habitable Zone: Venusian: '+fDec(InnerHab2,6)+' AU Terrain: '+fDec(IdealHab2,6)+' AU Martian: '+fDec(OuterHab2,6)+' AU'+ newline;
+	sscText += '// ' +tab+'(Based on "App Mag" and "Distance" combined.)'+newline;
+	sscText += '// ' +tab+'(Bolometric Luminosities may be taken into account.)'+newline +newline;
+	if(pr > 2000 ) sscText += 'Planet "'+pn+'" {'+ newline;
+	else sscText += 'DwarfPlanet "'+pn+'" {'+ newline;
+	sscText += tab+'ParentBody "'+sys+'"'+newline;
+	sscText += tab+'Mass ' +fDec(pmass,6)+newline;
+	sscText += tab+'Radius '+pr+newline;
+	if(pd > '28' && pd < '31') {
+		sscText += tab+'AlbedoBond '+fDec(albedo,6)+ newline;
+		sscText += tab+'AlbedoGeom '+fDec((albedo / 1.2),6)+ newline;
+	}
+	else {
+		sscText += tab+'AlbedoBond '+fDec(albedo,6)+ newline;
+		sscText += tab+'AlbedoGeom '+fDec((albedo * 1.2),6)+ newline;
+	}
+	if(pd > '33')
+		sscText += tab+'Emissive true'+ newline;
+	sscText += tab+'Color ('+fDec(pColorR,3)+' '+fDec(pColorG,3)+' '+fDec(pColorB,3)+')'+ newline;
+	if(pro > 0) {
+		sscText += tab+'RotationPeriod '+fDec(pro,6)+newline;
+		sscText += tab+'RotationOffset '+fDec(rnd(0,360),6)+newline;
+		sscText += tab+'Obliquity '+fDec(pat,6)+newline;
+		sscText += tab+'EqAscendNode '+fDec(rnd(0,360),6)+newline;
+	}
+	else sscText += tab+'TidalLocked true'+newline;
+	sscText += tab+'Surface {'+ newline;
+	if(cpb == true)
+		sscText += tab+tab+'ModulateColor  ('+fDec(pColorR,3)+' '+fDec(pColorG,3)+' '+fDec(pColorB,3)+')'+ newline;
+	sscText += tab+tab+'Randomize      ('+fDec(rnd(-2,2),3)+' '+fDec(rnd(-2,2),3)+' '+fDec(rnd(-2,2),3)+')'+ newline;
+	sscText += tab+'}'+ newline;
+	if(cps == true) {
+		sscText += tab+'Ocean {'+ newline;
+		sscText += tab+'}'+ newline;
+	}
+	else sscText += tab+'NoOcean true'+ newline;
+	if(cpn == true) {
+		if(pd == '23') {
+			sscText += tab+'Clouds {'+ newline;
+			if(cpb == true)
+				sscText += tab+tab+'ModulateColor  ('+fDec(pColorR,3)+' '+fDec(pColorG,3)+' '+fDec(pColorB,3)+')'+ newline;
+			sscText += tab+tab+'Coverage 1'+ newline;
+			sscText += tab+'}'+ newline;
+			sscText += tab+'Clouds {'+ newline;
+			if(cpb == true)
+				sscText += tab+tab+'ModulateColor  ('+fDec(pColorR,3)+' '+fDec(pColorG,3)+' '+fDec(pColorB,3)+')'+ newline;
+			sscText += tab+tab+'Coverage 1'+ newline;
+			sscText += tab+'}'+ newline;
+			sscText += tab+'Clouds {'+ newline;
+			if(cpb == true)
+				sscText += tab+tab+'ModulateColor  ('+fDec(pColorR,3)+' '+fDec(pColorG,3)+' '+fDec(pColorB,3)+')'+ newline;
+			sscText += tab+tab+'Coverage 1'+ newline;
+			sscText += tab+'}'+ newline;
+		}
+		else sscText += tab+'NoClouds false'+ newline;
+	}
+	else sscText += tab+'NoClouds true'+ newline;
+	if(cpa == true) {
+		sscText += tab+'Atmosphere {'+ newline;
+		sscText += tab+tab+'Hue '+fDec(rnd(-0.5,0.5),6)+ newline;
+		sscText += tab+tab+'Saturation '+fDec(rnd(0,2),6)+ newline;
+		sscText += tab+'}'+ newline;
+	}
+	else {
+		sscText += tab+'NoAtmosphere true'+ newline;
+	}
+	sscText += tab+'Orbit {'+ newline;
+	sscText += tab+tab+'Period            '+fDec(Period,6)+newline;
+	sscText += tab+tab+'SemiMajorAxis     '+fDec(po,6)+newline;
+	sscText += tab+tab+'Eccentricity      '+fDec(pe,6)+newline;
+	sscText += tab+tab+'Inclination       '+fDec(pi,6)+newline;
+	sscText += tab+tab+'AscendingNode     '+fDec(An1,6)+newline;
+	sscText += tab+tab+'ArgOfPericen      '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+tab+'MeanAnomaly       '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+'}'+ newline;
+	if(cpr == true) {
+		sscText += tab+'Rings {'+ newline;
+		sscText += tab+tab+'InnerRadius   '+fDec((parseFloat(pr) * (rnd(1.2,2))),6)+newline;
+		sscText += tab+tab+'OuterRadius   '+fDec((parseFloat(pr) * (rnd(2.1,2.5))),6)+newline;
+		sscText += tab+'}'+ newline;
+	}
+	sscText += '}'+ newline + newline;
+	
+// moon of planet
+
+	sscText += '"'+mn+'" "'+sys+'/'+pn+'" {'+ newline;
+	if(mr > 100 ) sscText += tab+'Texture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'.jpg"'+ newline;
+	else sscText += tab+'Texture "asteroid.jpg"'+ newline;
+	if(cmn == true)
+		sscText += tab+'NightTexture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-night.jpg"'+ newline;
+	if(mr > 100 ) {
+		sscText += tab+'BumpMap "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-bump.jpg"'+ newline;
+		sscText += tab+'BumpHeight '+fDec(rnd(0,2),4)+ newline;
+	}
+	if(md == '4')
+		sscText += tab+'Emissive true'+ newline;
+	if(mr < 400 ) {
+		if(mr < 100 ) {
+			sscText += tab+'Mesh "asteroid.cms"'+ newline;
+			sscText += tab+'Class "minormoon"'+ newline;
+		}
+		else sscText += tab+'Mesh "roughsphere.cms"'+ newline;
+	}
+	if(cms == true) {
+		sscText += tab+'SpecularTexture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-spec.jpg"'+ newline;
+		sscText += tab+'SpecularColor ['+getSpecColor(sc)+']'+ newline;
+		sscText += tab+'SpecularPower '+fDec(rnd(0,100),4)+ newline;
+	}
+	sscText += tab+'Color [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+	if(cmb == true)
+		sscText += tab+'BlendTexture true'+ newline;
+	sscText += tab+'Radius '+mr+newline;
+	sscText += tab+'Mass ' +mmass*100+newline;
+	if(cma == true) {
+		sscText += tab+'HazeColor [ '+fDec(mAtLowerR,2)+' '+fDec(mAtLowerG,2)+' '+fDec(mAtLowerB,2)+' ]'+ newline;
+		sscText += tab+'HazeDensity '+fDec(rnd(0,1),4)+ newline;
+		sscText += tab+'Atmosphere {'+ newline;
+		sscText += tab+tab+'Height '+fDec((mr/100),2)+newline;
+		sscText += tab+tab+'Lower [ '+fDec(mAtLowerR,2)+' '+fDec(mAtLowerG,2)+' '+fDec(mAtLowerB,2)+' ]'+ newline;
+		sscText += tab+tab+'Upper [ '+fDec(mAtUpperR,2)+' '+fDec(mAtUpperG,2)+' '+fDec(mAtUpperB,2)+' ]'+ newline;
+		sscText += tab+tab+'Sky [ '+fDec(mSkyR,2)+' '+fDec(mSkyG,2)+' '+fDec(mSkyB,2)+' ]'+ newline;
+		sscText += tab+tab+'Sunset [ '+fDec(mSunsetR,2)+' '+fDec(mSunsetG,2)+' '+fDec(mSunsetB,2)+' ]'+ newline;
+		sscText += tab+tab+'CloudHeight '+fDec((mr/1000),4)+newline;
+		sscText += tab+tab+'CloudSpeed  '+fDec(rnd(10,100),4)+newline;
+		sscText += tab+tab+'CloudMap    "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-clouds.png"'+ newline;
+		if(mr < 15000) {
+			sscText += tab+tab+'Mie '+fDec(rnd(0.0005,0.0015),5)+newline;
+			sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+			sscText += tab+tab+'Rayleigh [ '+fDec((mSkyR*0.01),5)+' '+fDec((mSkyG*0.01),5)+' '+fDec((mSkyB*0.01),5)+' ]'+ newline;
+			sscText += tab+tab+'Absorption [ '+fDec(((1-mSunsetR)*0.01),5)+' '+fDec(((1-mSunsetG)*0.01),5)+' '+fDec(((1-mSunsetB)*0.01),5)+' ]'+ newline;
+			sscText += tab+tab+'MieScaleHeight '+fDec((mr/100) / (rnd(3,7)),4)+newline;
+		}
+		if(mr > 15000) {
+			sscText += tab+tab+'Mie '+fDec(rnd(0.00005,0.00015),6)+newline;
+			sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+			sscText += tab+tab+'Rayleigh [ '+fDec((mSkyR*0.001),6)+' '+fDec((mSkyG*0.001),6)+' '+fDec((mSkyB*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'Absorption [ '+fDec(((1-mSunsetR)*0.001),6)+' '+fDec(((1-mSunsetG)*0.001),6)+' '+fDec(((1-mSunsetB)*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'MieScaleHeight '+fDec((mr/100) / (rnd(3,7)),4)+newline;
+		}
+		if(mr == 15000) {
+			sscText += tab+tab+'Mie '+fDec(rnd(0.00005,0.00015),6)+newline;
+			sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+			sscText += tab+tab+'Rayleigh [ '+fDec((mSkyR*0.001),6)+' '+fDec((mSkyG*0.001),6)+' '+fDec((mSkyB*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'Absorption [ '+fDec(((1-mSunsetR)*0.001),6)+' '+fDec(((1-mSunsetG)*0.001),6)+' '+fDec(((1-mSunsetB)*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'MieScaleHeight '+fDec((mr/100) / (rnd(3,7)),4)+newline;
+		}
+		sscText += tab+'}'+ newline;
+	}
+	sscText += tab+'EllipticalOrbit {'+ newline;
+	sscText += tab+tab+'Period            '+fDec(PeriodA,6)+newline;
+	sscText += tab+tab+'SemiMajorAxis     '+fDec(mo,6)+newline;
+	sscText += tab+tab+'Eccentricity      '+fDec(me,6)+newline;
+	sscText += tab+tab+'Inclination       '+fDec(mi,6)+newline;
+	sscText += tab+tab+'AscendingNode     '+fDec(An2,6)+newline;
+	sscText += tab+tab+'ArgOfPericenter   '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+tab+'MeanAnomaly       '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+'}'+ newline;
+	if(cmr == true) {
+		sscText += tab+'Rings {'+ newline;
+		sscText += tab+tab+'Inner   '+fDec((parseFloat(mr) * (rnd(1.2,2))),6)+newline;
+		sscText += tab+tab+'Outer   '+fDec((parseFloat(mr) * (rnd(2.1,2.5))),6)+newline;
+		sscText += tab+tab+'Texture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-rings.png"'+ newline;
+		sscText += tab+tab+'Color   [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+		sscText += tab+'}'+ newline;
+	}
+	if(mro > 1 ) sscText += tab+'RotationPeriod '+fDec(mro,6)+newline;
+	else sscText += tab+'# RotationPeriod '+fDec(PeriodA*24,6)+newline;
+	sscText += tab+'Obliquity '+fDec(mi,6)+ newline;
+	sscText += tab+'EquatorAscendingNode '+fDec(An2,6)+newline;
+	sscText += tab+'RotationOffset '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+'Albedo '+fDec(rnd(0,1),4)+ newline;
+	if(cpa == false) {
+		if(cps == false) {
+			if(mr < 15000 ) {
+				if(mr > 100) {
+					roll = parseInt(rnd(0,100));
+					if(roll < 50) {
+						sscText += tab+'LunarLambert '+fDec(rnd(0.5,1),4)+newline;
+					}
+				}
+			}
+		}
+	}
+	sscText += '}'+ newline + newline;
+		
+// moon of moon
+
+	sscText += '"'+mn2+'" "'+sys+'/'+pn+'/'+mn+'" {'+ newline;
+	if(mr2 > 100 ) sscText += tab+'Texture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-moon_'+roman[parseInt(mno2)]+'.jpg"'+ newline;
+	else sscText += tab+'Texture "asteroid.jpg"'+ newline;
+	if(cmn2 == true)
+		sscText += tab+'NightTexture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-moon_'+roman[parseInt(mno2)]+'-night.jpg"'+ newline;
+	if(mr2 > 100 ) {
+		sscText += tab+'BumpMap "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-moon_'+roman[parseInt(mno2)]+'-bump.jpg"'+ newline;
+		sscText += tab+'BumpHeight '+fDec(rnd(0,2),4)+ newline;
+	}
+	if(md2 == '4')
+		sscText += tab+'Emissive true'+ newline;
+	if(mr2 < 400 ) {
+		if(mr2 < 100 ) {
+			sscText += tab+'Mesh "asteroid.cms"'+ newline;
+			sscText += tab+'Class "minormoon"'+ newline;
+		}
+		else sscText += tab+'Mesh "roughsphere.cms"'+ newline;
+	}
+	if(cms2 == true) {
+		sscText += tab+'SpecularTexture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-moon_'+roman[parseInt(mno2)]+'-spec.jpg"'+ newline;
+		sscText += tab+'SpecularColor ['+getSpecColor(sc)+']'+ newline;
+		sscText += tab+'SpecularPower '+fDec(rnd(0,100),4)+ newline;
+	}
+	sscText += tab+'Color [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+	if(cmb2 == true)
+		sscText += tab+'BlendTexture true'+ newline;
+	sscText += tab+'Radius '+mr2+newline;
+	if(cma2 == true) {
+		sscText += tab+'HazeColor [ '+fDec(m2AtLowerR,2)+' '+fDec(m2AtLowerG,2)+' '+fDec(m2AtLowerB,2)+' ]'+ newline;
+		sscText += tab+'HazeDensity '+fDec(rnd(0,1),4)+ newline;
+		sscText += tab+'Atmosphere {'+ newline;
+		sscText += tab+tab+'Height '+fDec((mr2/100),2)+newline;
+		sscText += tab+tab+'Lower [ '+fDec(m2AtLowerR,2)+' '+fDec(m2AtLowerG,2)+' '+fDec(m2AtLowerB,2)+' ]'+ newline;
+		sscText += tab+tab+'Upper [ '+fDec(m2AtUpperR,2)+' '+fDec(m2AtUpperG,2)+' '+fDec(m2AtUpperB,2)+' ]'+ newline;
+		sscText += tab+tab+'Sky [ '+fDec(m2SkyR,2)+' '+fDec(m2SkyG,2)+' '+fDec(m2SkyB,2)+' ]'+ newline;
+		sscText += tab+tab+'Sunset [ '+fDec(m2SunsetR,2)+' '+fDec(m2SunsetG,2)+' '+fDec(m2SunsetB,2)+' ]'+ newline;
+		sscText += tab+tab+'CloudHeight '+fDec((mr2/1000),4)+newline;
+		sscText += tab+tab+'CloudSpeed  '+fDec(rnd(10,100),4)+newline;
+		sscText += tab+tab+'CloudMap    "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-moon_'+roman[parseInt(mno2)]+'-clouds.png"'+ newline;
+		if(mr2 < 15000) {
+			sscText += tab+tab+'Mie '+fDec(rnd(0.0005,0.0015),5)+newline;
+			sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+			sscText += tab+tab+'Rayleigh [ '+fDec((m2SkyR*0.01),5)+' '+fDec((m2SkyG*0.01),5)+' '+fDec((m2SkyB*0.01),5)+' ]'+ newline;
+			sscText += tab+tab+'Absorption [ '+fDec(((1-m2SunsetR)*0.01),5)+' '+fDec(((1-m2SunsetG)*0.01),5)+' '+fDec(((1-m2SunsetB)*0.01),5)+' ]'+ newline;
+			sscText += tab+tab+'MieScaleHeight '+fDec((mr2/100) / (rnd(3,7)),4)+newline;
+		}
+		if(mr2 > 15000) {
+			sscText += tab+tab+'Mie '+fDec(rnd(0.00005,0.00015),6)+newline;
+			sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+			sscText += tab+tab+'Rayleigh [ '+fDec((m2SkyR*0.001),6)+' '+fDec((m2SkyG*0.001),6)+' '+fDec((m2SkyB*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'Absorption [ '+fDec(((1-m2SunsetR)*0.001),6)+' '+fDec(((1-m2SunsetG)*0.001),6)+' '+fDec(((1-m2SunsetB)*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'MieScaleHeight '+fDec((mr2/100) / (rnd(3,7)),4)+newline;
+		}
+		if(mr2 == 15000) {
+			sscText += tab+tab+'Mie '+fDec(rnd(0.00005,0.00015),6)+newline;
+			sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+			sscText += tab+tab+'Rayleigh [ '+fDec((m2SkyR*0.001),6)+' '+fDec((m2SkyG*0.001),6)+' '+fDec((m2SkyB*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'Absorption [ '+fDec(((1-m2SunsetR)*0.001),6)+' '+fDec(((1-m2SunsetG)*0.001),6)+' '+fDec(((1-m2SunsetB)*0.001),6)+' ]'+ newline;
+			sscText += tab+tab+'MieScaleHeight '+fDec((mr2/100) / (rnd(3,7)),4)+newline;
+		}
+		sscText += tab+'}'+ newline;
+	}
+	sscText += tab+'EllipticalOrbit {'+ newline;
+	sscText += tab+tab+'Period            '+fDec(PeriodB,6)+newline;
+	sscText += tab+tab+'SemiMajorAxis     '+fDec(mo2,6)+newline;
+	sscText += tab+tab+'Eccentricity      '+fDec(me2,6)+newline;
+	sscText += tab+tab+'Inclination       '+fDec(mi2,6)+newline;
+	sscText += tab+tab+'AscendingNode     '+fDec(An3,6)+newline;
+	sscText += tab+tab+'ArgOfPericenter   '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+tab+'MeanAnomaly       '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+'}'+ newline;
+	if(cmr2 == true) {
+		sscText += tab+'Rings {'+ newline;
+		sscText += tab+tab+'Inner   '+fDec((parseFloat(mr2) * (rnd(1.2,2))),6)+newline;
+		sscText += tab+tab+'Outer   '+fDec((parseFloat(mr2) * (rnd(2.1,2.5))),6)+newline;
+		sscText += tab+tab+'Texture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-moon_'+roman[parseInt(mno)]+'-moon_'+roman[parseInt(mno2)]+'-rings.png"'+ newline;
+		sscText += tab+tab+'Color   [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+		sscText += tab+'}'+ newline;
+	}
+	if(mro2 > 1 ) sscText += tab+'RotationPeriod '+fDec(mro2,6)+newline;
+	else sscText += tab+'# RotationPeriod '+fDec(PeriodB*24,6)+newline;
+	sscText += tab+'Obliquity '+fDec(mi2,6)+ newline;
+	sscText += tab+'EquatorAscendingNode '+fDec(An3,6)+newline;
+	sscText += tab+'RotationOffset '+fDec(rnd(0,360),6)+newline;
+	sscText += tab+'Albedo '+fDec(rnd(0,1),4)+ newline;
+	if(cpa == false) {
+		if(cps == false) {
+			if(mr2 < 15000 ) {
+				if(mr2 > 100) {
+					roll = parseInt(rnd(0,100));
+					if(roll < 50) {
+						sscText += tab+'LunarLambert '+fDec(rnd(0.5,1),4)+newline;
+					}
+				}
+			}
+		}
+	}
+	sscText += '}'+ newline;
+	
+	//writeDiv('output',sscText);
+	document.form.output.value = sscText;
+}
+
+function rndSSC() {
+	var num_planets = parseInt(rnd(0,15));
+	var sys = document.form.sysname.value;
+	var sc = document.form.type.value;
+	var ssc = document.form.subclass.value;
+	var sl = document.form.lumclass.value;
+	var appmag = document.form.appmag.value;
+	var dist = document.form.sdist.value;
+	var lum = appMagToLum(appmag, dist);
+	// var pdens = getDensity(po,lum,pd);
+	// var pmass = Math.pow((parseFloat(pr) / EARTH_RADIUS),3) * parseFloat(pdens); 
+	var mass = getMass(sc,ssc,sl);
+	var InnerHab2 =(0.750523203224436246252*Math.sqrt(parseFloat(lum)));
+	var IdealHab2 =(Math.sqrt(parseFloat(lum)));
+	var OuterHab2 =(1.35982073305105299768*Math.sqrt(parseFloat(lum)));
+	var major_axis, sscText, pd, cps, roll, pr, Period, cpa, cpr;
+	major_axis = 0;
+	sscText = '# SSC Generator V1.3 © 2011 PlutonianEmpire'+newline;
+	sscText += '# Statistics for '+sys+' System, Spectral Type: '+sc.toUpperCase()+ssc+luminosity[sl]+newline;
+	sscText += '# Habitable Zone: Venusian: '+fDec(InnerHab2,6)+' AU Terrain: '+fDec(IdealHab2,6)+' AU Martian: '+fDec(OuterHab2,6)+' AU'+ newline;
+	sscText += '# ' +tab+'(Based on "App Mag" and "Distance" combined.)'+newline;
+	sscText += '# ' +tab+'(Bolometric Luminosities may be taken into account.)'+newline +newline;
+	for(x=0; x<num_planets; x++) {
+		pno = x+1;
+		major_axis += (pno * rnd(0,mass))*(Math.sqrt(parseFloat(mass)));
+		Period = parseFloat((365.24218985*Math.sqrt(parseFloat(major_axis)*parseFloat(major_axis)*parseFloat(major_axis)/parseFloat(mass)))/365.24218985);
+		pn = sys + '-planet_'+roman[parseInt(pno)];
+		sscText += '"'+pn+'" "'+sys+'" {'+ newline;
+		sscText += tab+'Texture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'.jpg"'+ newline;
+		//if(cpn == true)
+		//	sscText += tab+'NightTexture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(x)]+'-night.jpg"'+ newline;
+		sscText += tab+'BumpMap "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-bump.jpg"'+ newline;
+		sscText += tab+'BumpHeight '+fDec(rnd(0,2),4)+ newline;
+		pd = parseInt(rnd(0,35));
+		if(pd == '4')
+			sscText += tab+'Emissive true'+ newline;
+		roll = parseInt(rnd(0,100));
+		if(roll < 50) cps = true;
+		else cps = false;	
+		if(cps == true) {
+			sscText += tab+'SpecularTexture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-spec.jpg"'+ newline;
+			sscText += tab+'SpecularColor ['+getSpecColor(sc)+']'+ newline;
+			sscText += tab+'SpecularPower '+fDec(rnd(0,100),4)+ newline;
+		}
+		sscText += tab+'Color [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+		//if(cpb == true)
+		sscText += tab+'BlendTexture true'+ newline;
+		roll = parseInt(rnd(0,100));
+		if(roll > 40) pr = fDec(rnd(100,15000),6);
+		else pr = fDec(rnd(15000,90000),6);
+		if(pr < 2000) {
+			if(pr < 400 ) {
+				if(pr < 100 ) {
+					sscText += tab+'Mesh "asteroid.cms"'+ newline;
+				}
+				else sscText += tab+'Mesh "roughsphere.cms"'+ newline;
+				sscText += tab+'Class "asteroid"'+ newline;
+			}
+			else sscText += tab+'Class "dwarfplanet"'+ newline;
+		}
+		sscText += tab+'Radius '+pr+newline;
+		// sscText += tab+'Mass ' +pmass+newline;
+		if(pr > 1000) {
+			roll = parseInt(rnd(0,100));
+			if(roll < 50) cpa = true;
+			else cpa = false;
+		}
+		if(cpa == true) {
+			sscText += tab+'HazeColor [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+			sscText += tab+'HazeDensity '+fDec(rnd(0,1),4)+ newline;
+			sscText += tab+'Atmosphere {'+ newline;
+			sscText += tab+tab+'Height '+fDec((pr/100),2)+newline;
+			sscText += tab+tab+'Lower [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+			sscText += tab+tab+'Upper [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+			sscText += tab+tab+'Sky [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+			sscText += tab+tab+'Sunset [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+			sscText += tab+tab+'CloudHeight '+fDec((pr/1000),4)+newline;
+			sscText += tab+tab+'CloudSpeed  '+fDec(rnd(10,100),4)+newline;
+			sscText += tab+tab+'CloudMap    "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-clouds.png"'+ newline;
+			if(pr < 15000) {
+				sscText += tab+tab+'Mie '+fDec(rnd(0.0005,0.0015),5)+newline;
+				sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+				sscText += tab+tab+'Rayleigh [ '+fDec(rnd(0,0.01),5)+' '+fDec(rnd(0,0.01),5)+' '+fDec(rnd(0,0.01),5)+' ]'+ newline;
+				sscText += tab+tab+'Absorption [ '+fDec(rnd(0,0.01),5)+' '+fDec(rnd(0,0.01),5)+' '+fDec(rnd(0,0.01),5)+' ]'+ newline;
+				sscText += tab+tab+'MieScaleHeight '+fDec((pr/100) / (rnd(3,7)),4)+newline;
+			}
+			if(pr > 15000) {
+				sscText += tab+tab+'Mie '+fDec(rnd(0.00005,0.00015),6)+newline;
+				sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+				sscText += tab+tab+'Rayleigh [ '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' ]'+ newline;
+				sscText += tab+tab+'Absorption [ '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' ]'+ newline;
+				sscText += tab+tab+'MieScaleHeight '+fDec((pr/100) / (rnd(3,7)),4)+newline;
+			}
+			if(pr == 15000) {
+				sscText += tab+tab+'Mie '+fDec(rnd(0.00005,0.00015),6)+newline;
+				sscText += tab+tab+'MieAsymmetry '+fDec(rnd(-0.35,0.35),3)+newline;
+				sscText += tab+tab+'Rayleigh [ '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' ]'+ newline;
+				sscText += tab+tab+'Absorption [ '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' '+fDec(rnd(0,0.001),6)+' ]'+ newline;
+				sscText += tab+tab+'MieScaleHeight '+fDec((pr/100) / (rnd(3,7)),4)+newline;
+			}
+			sscText += tab+'}'+ newline;
+		}
+		sscText += tab+'EllipticalOrbit {'+ newline;
+		sscText += tab+tab+'Period            '+fDec(Period,6)+newline;
+		sscText += tab+tab+'SemiMajorAxis     '+fDec(major_axis,6)+newline;
+		sscText += tab+tab+'Eccentricity      '+fDec(rnd(0,0.15),6)+newline;
+		sscText += tab+tab+'Inclination       '+fDec(rnd(0,3),6)+newline;
+		sscText += tab+tab+'AscendingNode     '+fDec(rnd(0,360),6)+newline;
+		sscText += tab+tab+'ArgOfPericenter   '+fDec(rnd(0,360),6)+newline;
+		sscText += tab+tab+'MeanAnomaly       '+fDec(rnd(0,360),6)+newline;
+		sscText += tab+'}'+ newline;
+		if(pr > 5000) {
+			roll = parseInt(rnd(0,100));
+			if(roll < 20) cpr = true;
+			else cpr = false;
+		}		
+		if(cpr == true) {
+			sscText += tab+'Rings {'+ newline;
+			sscText += tab+tab+'Inner   '+fDec((parseFloat(pr) * (rnd(1.2,2))),6)+newline;
+			sscText += tab+tab+'Outer   '+fDec((parseFloat(pr) * (rnd(2.1,2.5))),6)+newline;
+			sscText += tab+tab+'Texture "'+sys.toLowerCase()+'-planet_'+roman[parseInt(pno)]+'-rings.png"'+ newline;
+			sscText += tab+tab+'Color   [ '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' '+fDec(rnd(0,1),2)+' ]'+ newline;
+			sscText += tab+'}'+ newline;
+		}
+		sscText += tab+'RotationPeriod '+fDec(rnd(pr/50,pr/10),6)+newline;
+		sscText += tab+'Obliquity '+fDec(rnd(0,45),6)+newline;
+		sscText += tab+'EquatorAscendingNode '+fDec(rnd(0,360),6)+newline;
+		sscText += tab+'RotationOffset '+fDec(rnd(0,360),6)+newline;
+		sscText += tab+'Albedo '+fDec(rnd(0,1),4)+ newline;
+		if(cpa == false) {
+			if(cps == false) {
+				if(pr < 15000 ) {
+					if(pr > 100) {
+						roll = parseInt(rnd(0,100));
+						if(roll < 50) {
+							sscText += tab+'LunarLambert '+fDec(rnd(0.5,1),2)+newline;
+						}
+					}
+				}
+			}
+		}
+		sscText += '}'+ newline + newline;
+	}
+	document.form.output.value = sscText;
+}
+
+-->
+</script></head>
+
+<body alink="#ffff00" background="se_files/stars.gif" bgcolor="#000033" link="#ffff00" text="#ffffff" vlink="#ffff00">
+<form name="form" id="form">
+  <table align="center" border="0" cellpadding="5" cellspacing="0" height="100%" width="85%">
+    <tbody><tr align="center" bgcolor="#666666"> 
+      <td colspan="5" height="25" valign="top"><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="3"><strong><em><font size="4">SSC 
+        Solar System Generator v 1.3 © 2011 PlutonianEmpire</font><br>
+        </em></strong><em><font size="2">Applet requires a Javascript enabled 
+        browser to operate<br>
+        To save your last entries please enable cookies on your browser<br>
+        This version is based on the original version from Rassilon</font></em></font></td>
+    </tr>
+    <tr bgcolor="#cccccc"> 
+      <td colspan="5" align="left" bgcolor="#333333" height="425" valign="top"> 
+        <table border="0" cellpadding="10" cellspacing="0" height="400" width="100%">
+          <tbody><tr> 
+            <td align="center" valign="top" width="50%"> <table border="1" bordercolor="#000000" cellpadding="5" cellspacing="0" height="400" width="90%">
+                <tbody><tr> 
+                  <td bgcolor="#99ccff" height="50"><strong><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Class</font></strong></td>
+                  <td bgcolor="#99ccff"><strong><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Color</font></strong></td>
+                  <td bgcolor="#99ccff"><strong><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Surface 
+                    Temperature</font></strong></td>
+                  <td bgcolor="#99ccff"><strong><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Strong 
+                    Lines</font></strong></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ccccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">O</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">blue</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">35,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">ionized 
+                    helium</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ececff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">B</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">blue-white</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">21,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">helium</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">A</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">white</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">10,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">hydrogen</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ffffe8"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">F</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">yellow-white</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">7,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">ionized 
+                    calcium</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ffffc1"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">G</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">yellow</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">6,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">calcium</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ffd7ae"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">K</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">orange</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">4,500C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">titanium 
+                    oxide</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#feb596"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">M</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">orange-red</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">3,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">titanium 
+                    oxide</font></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#ff5959"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">R,S,N</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">red</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">less 
+                    than 3,000C</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">carbon</font></td>
+                </tr>
+              </tbody></table></td>
+            <td align="center" valign="top" width="50%"><font size="+1"> 
+              <table border="1" bordercolor="#000000" cellpadding="5" cellspacing="0" height="400" width="90%">
+                <tbody><tr align="center" bgcolor="#ffff99"> 
+                  <th bgcolor="#99ccff" height="50"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">TYPE</font></th>
+                  <th bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Star</font></th>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Ia</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Very 
+                    luminous supergiants</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Ib</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Less 
+                    luminous supergiants</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">II</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Luminous 
+                    giants</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">III</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Giants</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">IV</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Subgiants</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">V</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Main 
+                    sequence stars (dwarf stars)</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">VI</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">Subdwarf</font></td>
+                </tr>
+                <tr align="center"> 
+                  <td bgcolor="#99ccff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">VII</font></td>
+                  <td bgcolor="#ffffff"><font color="#000000" face="Verdana, Arial, Helvetica, sans-serif" size="2">White 
+                    Dwarf</font></td>
+                </tr>
+              </tbody></table>
+              </font></td>
+          </tr>
+        </tbody></table>
+        <table border="0" cellpadding="0" cellspacing="10" width="100%">
+          <tbody><tr> 
+            <td align="center" valign="top"><a href="./planet_classes.html" target="_blank"><font face="Verdana, Arial, Helvetica, sans-serif" size="2"><strong>Read more about Planet Classes</strong></font></a><br>
+              <table border="2" bordercolor="#666666" cellpadding="0" cellspacing="0" height="175" width="100%">
+                <tbody><tr> 
+                  <td align="center" bgcolor="#000000" valign="top"><img src="se_files/planets.jpg" height="175" width="800"></td>
+                </tr>
+              </tbody></table></td>
+          </tr>
+        </tbody></table></td>
+    </tr>
+    <tr bgcolor="#666666"> 
+      <td colspan="2" height="25"><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="3"><strong><em>Star 
+        System Single Planet Data <font size="1"><br>
+        (Default Values used for computing earth-moon relationship) </font></em></strong></font></td>
+      <td align="right" height="25" valign="top" width="23%"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">System 
+        Name:</font></strong></td>
+      <td colspan="2" align="left" height="25" valign="top" width="30%"> <input name="sysname" id="sysname" value="Sol" type="text"></td>
+    </tr>
+    <tr align="left" bgcolor="#000000" valign="top"> 
+      <td align="right" bgcolor="#333333" height="25" width="22%"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Stellar 
+        Class: </font></strong></td>
+      <td bgcolor="#333333" valign="top" width="25%"> <select name="type" id="select"><option selected="selected" value="g">G</option><option value="o">O</option><option value="b">B</option><option value="a">A</option><option value="f">F</option><option value="k">K</option><option value="m">M</option><option value="r">R</option><option value="s">S</option><option value="n">N</option></select> <select name="subclass" id="select2"><option selected="selected" value="2">2</option><option value="0">0</option><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select> <select name="lumclass" id="select3"><option selected="selected" value="5">V</option><option value="0">Ia</option><option value="1">Ib</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="6">VI</option><option value="7">VII</option></select> </td>
+      <td align="right" height="25" width="23%"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Orbit: </font></strong></td>
+      <td colspan="2" align="left" valign="top"> <input name="porbit" id="porbit" value="1.0000" type="text"> 
+        <font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">AU</font> 
+      </td>
+    </tr>
+    <tr align="left" bgcolor="#000000" valign="top"> 
+      <td align="right" bgcolor="#333333" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">App 
+        Mag: </font></strong></td>
+      <td bgcolor="#333333" valign="top"><input name="appmag" id="appmag4" value="12.2629" type="text"> 
+      </td>
+      <td align="right"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Radius:</font></strong></td>
+      <td colspan="2" align="left" valign="top"> <input name="pradius" id="pradius" value="6378.140 " type="text"> 
+        <font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Km</font></td>
+    </tr>
+    <tr align="left" bgcolor="#000000" valign="top"> 
+      <td align="right" bgcolor="#333333" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Distance 
+        (ly): </font></strong></td>
+      <td bgcolor="#333333" valign="top"> <input name="sdist" id="sdist" value="1000" type="text"> 
+      </td>
+      <td align="right"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Inc: </font></strong></td>
+      <td colspan="2" align="left" valign="top"> <input name="pinc" id="pinc" value="0.0001" type="text"></td>
+    </tr>
+    <tr align="left" bgcolor="#000000" valign="top"> 
+      <td align="right" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Name: </font></strong></td>
+      <td valign="top"> <input name="pname" id="pname5" value="Earth" type="text"></td>
+      <td align="right"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Ecc:</font></strong></td>
+      <td colspan="2" align="left" valign="top"> <input name="pecc" id="pecc2" value="0.0167" type="text"> 
+        <font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2"> 
+        Degrees</font> </td>
+    </tr>
+    <tr align="left" bgcolor="#000000" valign="top"> 
+      <td align="right" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Rotation : </font></strong></td>
+      <td> <input name="prot" id="prot" value="23.9344694" type="text"> <font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Hours</font> 
+      </td>
+      <td align="right"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Type: </font></strong></td>
+      <td colspan="2"> <select name="pdensity" id="pdensity"><option selected="selected" value="19">Eugaian</option><option value="0">Sideritic</option><option value="1">Silicaceous</option><option value="2">Carbonaceous</option><option value="3">Basaltic</option><option value="4">Oortean</option><option value="5">Vulcanoid</option><option value="6">Cerean</option><option value="7">Kuiperian</option><option value="8">Vulcanian</option><option value="9">Ferronian</option><option value="10">Mercurian</option><option value="11">Selenian</option><option value="12">Eoarean</option><option value="13">Euarean</option><option value="14">Eogaian</option><option value="15">Hyperarid</option><option value="16">Arid</option><option value="17">Campian</option><option value="18">Paludial</option><option value="20">Pelagic</option><option value="21">Bathypelagic</option><option value="22">Tundral</option><option value="23">Venusian</option><option value="24">Titanian</option><option value="25">Lithic-Gelidian</option><option value="26">Plutonian</option><option value="27">Glacian</option><option value="28">Ice Giant</option><option value="29">Gas Giant</option><option value="30">Gas Supergiant</option><option value="31">Hot Giant</option><option value="32">Stevensonian</option><option value="33">Artificial Metallic</option><option value="34">Companion Star</option><option value="35">Brown Dwarf</option></select> </td>
+    </tr>
+    <tr align="left" bgcolor="#000000" valign="top"> 
+      <td align="right" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        #:</font></strong></td>
+      <td valign="top"><input name="pnum" id="pnum2" value="1" size="10" type="text"></td>
+      <td align="right"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Planet 
+        Axial Tilt:</font></strong></td>
+      <td colspan="2" align="left" valign="top"><input name="ptilt" id="ptilt2" value="-23.45" type="text"> 
+        <font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Degrees 
+        </font></td>
+    </tr>
+    <tr align="left" bgcolor="#333333" valign="top"> 
+      <td align="right" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Modulate 
+        Colors:</font></strong> <input name="pblend" id="pblend" type="checkbox"></td>
+      <td align="right" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Clouds:</font></strong> 
+        <input name="pnight" id="pnight" type="checkbox"> </td>
+      <td align="right"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Ocean:</font></strong> 
+        <input name="pspec" id="pspec" type="checkbox"></td>
+      <td colspan="2" align="center" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Atmosphere:</font></strong> 
+        <input name="patmosphere" id="patmosphere" type="checkbox"> </td>
+    </tr>
+    <tr align="left" bgcolor="#333333" valign="top"> 
+      <td align="right" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Rings:</font></strong> 
+        <input name="prings" id="prings" type="checkbox"></td>
+      <td align="right" valign="top"><strong></strong> </td>
+      <td align="center"><strong> </strong></td>
+      <td colspan="2" align="left" valign="top"> <font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">&nbsp;</font></td>
+    </tr>
+    <tr bgcolor="#666666"> 
+      <td colspan="5" height="25"><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="3"><strong><em>Moon 
+        of Above Planet</em></strong></font></td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Name: </font></strong></td>
+      <td bgcolor="#000000" height="25" valign="top"> <input name="mname" id="mname" value="Luna" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Inc: </font></strong></td>
+      <td colspan="2" bgcolor="#000000" height="25" valign="top"> <input name="minc" id="minc" value="5.15" type="text"></td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Orbit (Km): </font></strong></td>
+      <td bgcolor="#000000" height="25" valign="top"> <input name="morbit" id="morbit" value="384400" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Ecc: </font></strong></td>
+      <td colspan="2" bgcolor="#000000" height="25" valign="top"> <input name="mecc" id="mecc" value="0.054900" type="text"></td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Radius (Km): </font></strong></td>
+      <td bgcolor="#000000" height="25" valign="top"> <input name="mradius" id="mradius3" value="1737.53" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Type: </font></strong></td>
+      <td colspan="2" bgcolor="#000000" height="25" valign="top"> <select name="mdensity" id="mdensity"><option selected="selected" value="11">Selenian</option><option value="0">Sideritic</option><option value="1">Silicaceous</option><option value="2">Carbonaceous</option><option value="3">Basaltic</option><option value="4">Oortean</option><option value="5">Vulcanoid</option><option value="6">Cerean</option><option value="7">Kuiperian</option><option value="8">Vulcanian</option><option value="9">Ferronian</option><option value="10">Mercurian</option><option value="12">Eoarean</option><option value="13">Euarean</option><option value="14">Eogaian</option><option value="15">Hyperarid</option><option value="16">Arid</option><option value="17">Campian</option><option value="18">Paludial</option><option value="19">Eugaian</option><option value="20">Pelagic</option><option value="21">Bathypelagic</option><option value="22">Tundral</option><option value="23">Venusian</option><option value="24">Titanian</option><option value="25">Lithic-Gelidian</option><option value="26">Plutonian</option><option value="27">Glacian</option><option value="28">Ice Giant</option><option value="29">Gas Giant</option><option value="30">Gas Supergiant</option><option value="31">Hot Giant</option><option value="32">Stevensonian</option><option value="33">Artificial Metallic</option><option value="34">Companion Star</option><option value="35">Brown Dwarf</option></select></td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Rotation (Hours):</font></strong></td>
+      <td bgcolor="#000000" height="25" valign="top"><input name="mrot" id="mrot3" value="NaN" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        #:</font></strong></td>
+      <td colspan="2" align="left" bgcolor="#000000" height="25" valign="top"> 
+        <input name="mnum" id="mnum" value="1" size="10" type="text"> </td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#333333" height="27"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Modulate 
+        Colors:</font></strong> <input name="mblend" id="mblend" type="checkbox"></td>
+      <td align="right" bgcolor="#333333" height="27" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Clouds:</font></strong> 
+        <input name="mnight" id="mnight" type="checkbox"> </td>
+      <td align="right" bgcolor="#333333" height="27"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2"> 
+        <strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Ocean:</font></strong> 
+        <input name="mspec" id="mspec" type="checkbox">
+        </font></strong></td>
+      <td colspan="2" align="center" bgcolor="#333333" height="27" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Atmosphere:</font></strong> 
+        <input name="matmosphere" id="matmosphere" type="checkbox"> </td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#333333" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Rings:</font></strong> 
+        <input name="mrings" id="mrings" type="checkbox"></td>
+      <td align="right" bgcolor="#333333" height="25" valign="top">&nbsp; </td>
+      <td align="right" bgcolor="#333333" height="25">&nbsp;</td>
+      <td colspan="2" align="center" bgcolor="#333333" height="25" valign="top">&nbsp;</td>
+    </tr>
+    <tr bgcolor="#666666"> 
+      <td colspan="5" height="25"><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="3"><strong><em>Moon 
+        of Above Moon</em></strong></font></td>
+    </tr>
+    <tr> 
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Name: </font></strong></td>
+      <td align="left" bgcolor="#000000" height="25" valign="top"> <input name="mname2" id="mname2" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Inc: </font></strong></td>
+      <td colspan="2" align="left" bgcolor="#000000" height="25" valign="top"> 
+        <input name="minc2" id="minc2" type="text"></td>
+    </tr>
+    <tr> 
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Orbit (Km): </font></strong></td>
+      <td align="left" bgcolor="#000000" height="25" valign="top"> <input name="morbit2" id="morbit2" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Ecc: </font></strong></td>
+      <td colspan="2" align="left" bgcolor="#000000" height="25" valign="top"> 
+        <input name="mecc2" id="mecc2" type="text"></td>
+    </tr>
+    <tr> 
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Radius (Km):</font></strong></td>
+      <td align="left" bgcolor="#000000" height="25" valign="top"><input name="mradius2" id="mradius2" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Type:</font></strong></td>
+      <td colspan="2" align="left" bgcolor="#000000" height="25" valign="top"><select name="mdensity2" id="select4"><option selected="selected" value="0">Sideritic</option><option value="1">Silicaceous</option><option value="2">Carbonaceous</option><option value="3">Basaltic</option><option value="4">Oortean</option><option value="5">Vulcanoid</option><option value="6">Cerean</option><option value="7">Kuiperian</option><option value="8">Vulcanian</option><option value="9">Ferronian</option><option value="10">Mercurian</option><option value="11">Selenian</option><option value="12">Eoarean</option><option value="13">Euarean</option><option value="14">Eogaian</option><option value="15">Hyperarid</option><option value="16">Arid</option><option value="17">Campian</option><option value="18">Paludial</option><option value="19">Eugaian</option><option value="20">Pelagic</option><option value="21">Bathypelagic</option><option value="22">Tundral</option><option value="23">Venusian</option><option value="24">Titanian</option><option value="25">Lithic-Gelidian</option><option value="26">Plutonian</option><option value="27">Glacian</option><option value="28">Ice Giant</option><option value="29">Gas Giant</option><option value="30">Gas Supergiant</option><option value="31">Hot Giant</option><option value="32">Stevensonian</option><option value="33">Artificial Metallic</option><option value="34">Companion Star</option><option value="35">Brown Dwarf</option></select></td>
+    </tr>
+    <tr> 
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        Rotation (Hours): </font></strong></td>
+      <td align="left" bgcolor="#000000" height="25" valign="top"><input name="mrot2" id="mrot23" type="text"></td>
+      <td align="right" bgcolor="#000000" height="25" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Moon 
+        #:</font></strong></td>
+      <td colspan="2" align="left" bgcolor="#000000" height="25" valign="top"> 
+        <input name="mnum2" id="mnum2" size="10" type="text"> </td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#333333" height="27"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Modulate 
+        Colors:</font></strong> <input name="mblend2" id="mblend2" type="checkbox"></td>
+      <td align="right" bgcolor="#333333" height="27" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Clouds:</font></strong> 
+        <input name="mnight2" id="mnight2" type="checkbox"> </td>
+      <td align="right" bgcolor="#333333" height="27"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2"> 
+        <strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Ocean:</font></strong> 
+        <input name="mspec2" id="mspec2" type="checkbox">
+        </font></strong></td>
+      <td colspan="2" align="center" bgcolor="#333333" height="27" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Atmosphere:</font></strong> 
+        <input name="matmosphere2" id="matmosphere2" type="checkbox"> </td>
+    </tr>
+    <tr align="left" valign="top"> 
+      <td align="right" bgcolor="#333333" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2">Rings:</font></strong> 
+        <input name="mrings2" id="mrings2" type="checkbox"></td>
+      <td align="right" bgcolor="#333333" height="25" valign="top">&nbsp; </td>
+      <td align="right" bgcolor="#333333" height="25">&nbsp;</td>
+      <td colspan="2" align="center" bgcolor="#333333" height="25" valign="top">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td align="center" bgcolor="#000000" height="25" valign="top"><strong> 
+        <input name="Reset" value="Reset" type="reset">
+        </strong></td>
+      <td align="center" bgcolor="#000000" height="25" valign="top">&nbsp; </td>
+      <td align="center" bgcolor="#000000" height="25" valign="top"><strong>
+        <input name="gen_single" id="gen_single2" value="Generate Single" onclick="calcSSC();setVariables()" type="button">
+        </strong></td>
+      <td colspan="2" align="center" bgcolor="#000000" height="25" valign="top"><strong> 
+        <input name="gen_rnd" id="gen_rnd2" value="Generate Random" onclick="rndSSC()" type="button">
+        </strong></td>
+    </tr>
+    <tr bgcolor="#666666"> 
+      <td colspan="5" height="25"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="3"><strong><em>SSC 
+        Code Output</em></strong></font> </strong> </td>
+    </tr>
+    <tr align="left" bgcolor="#333333" valign="top"> 
+      <td colspan="5"><table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
+          <tbody><tr> 
+            <td align="center" valign="top"><strong><font color="#ffffff" face="Verdana, Arial, Helvetica, sans-serif" size="2"><em> 
+              <textarea name="output" cols="100" rows="20" id="output"></textarea>
+              </em></font></strong></td>
+          </tr>
+        </tbody></table></td>
+    </tr>
+  </tbody></table>
+</form>
+<script language="JavaScript">
+if(document.cookie) getVariables();
+</script>
+<script language="javascript">postamble();</script>
+</body></html>
